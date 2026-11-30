@@ -14,6 +14,11 @@ class Body:
         self.h = h
         self.temp = temp
 
+        def add_heat(self, Q):
+            del_temp = Q/(self.mass * self.h)
+            self.temp += del_temp
+            return self.temp
+
 if __name__ == '__main__':
     body1 = Body(100 , 0.15 , 200)
     print(body1)
