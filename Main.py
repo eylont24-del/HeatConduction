@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QDoubleSpinBox,
     QLabel,
+    QPushButton,
     QSlider,
     QWidget,
 )
@@ -38,6 +39,16 @@ class HeatTransfer(QWidget):
         self.rod_conductivity.setDecimals(2)
         self.rod_conductivity.setSuffix(" W/°C")
         self.rod_conductivity.setValue(1.0)
+
+        self.start_button = QPushButton("start", self)
+        self.start_button.setGeometry(270, 275, 80, 30)
+        self.start_button.setCheckable(True)
+
+        self.graphs_button = QPushButton("graphs", self)
+        self.graphs_button.setGeometry(360, 275, 80, 30)
+
+        self.about_button = QPushButton("about", self)
+        self.about_button.setGeometry(450, 275, 80, 30)
 
         self.body1_slider = QSlider(Qt.Orientation.Vertical, self)
         self.body1_slider.setGeometry(110, 100, 30, 180)
