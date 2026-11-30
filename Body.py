@@ -1,5 +1,15 @@
 class Body:
     def __init__(self, mass, h , temp):
+
+        if mass <= 0:
+            print('mass must be above 0')
+
+        if h <= 0:
+            print(' specific heat must be above 0')
+
+        if temp < 0:
+            print(' Temperture must 0 or more')
+
         self.mass = mass
-        self.h= h
-        self.temp= temp
+        self.h = h
+        self.temp = temp
