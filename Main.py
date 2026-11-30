@@ -1,11 +1,17 @@
+from math import sqrt
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
     QDoubleSpinBox,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
     QLabel,
     QPushButton,
     QSlider,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -16,113 +22,290 @@ class HeatTransfer(QWidget):
         self.setupUI()
 
     def setupUI(self):
+        self.setObjectName("heatTransferWindow")
         self.setWindowTitle("Heat Transfer")
-        self.resize(800, 480)
+        self.resize(1000, 720)
+        self.setMinimumSize(900, 680)
+        self.setStyleSheet(
+            """
+            QWidget#heatTransferWindow {
+                background-color: #f1f5f9;
+                color: #172033;
+                font-family: "Segoe UI";
+                font-size: 14px;
+            }
+            QLabel#pageTitle {
+                color: #0f172a;
+                font-size: 28px;
+                font-weight: 700;
+            }
+            QLabel#pageSubtitle {
+                color: #64748b;
+                font-size: 14px;
+            }
+            QFrame#simulationPanel, QFrame#controlCard {
+                background-color: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 16px;
+            }
+            QFrame#simulationPanel {
+                background-color: #ffffff;
+            }
+            QLabel#bodyHot {
+                background-color: #fb7185;
+                border: 1px solid #f43f5e;
+                border-radius: 16px;
+            }
+            QLabel#bodyCold {
+                background-color: #38bdf8;
+                border: 1px solid #0ea5e9;
+                border-radius: 16px;
+            }
+            QLabel#rod {
+                background-color: #64748b;
+                border-radius: 6px;
+                color: #ffffff;
+                font-size: 10px;
+                font-weight: 700;
+            }
+            QLabel#cardTitle {
+                color: #334155;
+                font-size: 12px;
+                font-weight: 700;
+            }
+            QLabel#fieldLabel {
+                color: #475569;
+            }
+            QDoubleSpinBox {
+                background-color: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 6px;
+                min-height: 22px;
+            }
+            QDoubleSpinBox:focus {
+                border: 1px solid #3b82f6;
+            }
+            QPushButton {
+                background-color: #e2e8f0;
+                border: none;
+                border-radius: 8px;
+                color: #334155;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background-color: #cbd5e1;
+            }
+            QPushButton#startButton {
+                background-color: #2563eb;
+                color: #ffffff;
+            }
+            QPushButton#startButton:hover {
+                background-color: #1d4ed8;
+            }
+            QPushButton#startButton:checked {
+                background-color: #16a34a;
+            }
+            QSlider::groove:vertical {
+                background-color: #e2e8f0;
+                border-radius: 3px;
+                width: 6px;
+            }
+            QSlider::handle:vertical {
+                background-color: #2563eb;
+                border: 2px solid #ffffff;
+                border-radius: 8px;
+                height: 16px;
+                margin: 0 -6px;
+            }
+            """
+        )
 
-        self.body1_label = QLabel(self)
-        self.body1_label.setGeometry(150, 100, 100,180)
-        self.body1_label.setStyleSheet('background-color: red;')
+        self.body1_label = QLabel()
+        self.body1_label.setObjectName("bodyHot")
+        self.body2_label = QLabel()
+        self.body2_label.setObjectName("bodyCold")
 
-        self.body2_label = QLabel(self)
-        self.body2_label.setGeometry(550, 100, 100, 180)
-        self.body2_label.setStyleSheet('background-color: lightred;')        
-
-        self.rod_label = QLabel(self)
-        self.rod_label.setGeometry(250, 175, 300, 30)
-        self.rod_label.setStyleSheet('background-color: gray;')
-
-        self.rod_conductivity_label = QLabel("Conductivity", self)
-        self.rod_conductivity_label.setGeometry(330, 215, 140, 20)
-        self.rod_conductivity = QDoubleSpinBox(self)
-        self.rod_conductivity.setGeometry(330, 235, 140, 30)
-        self.rod_conductivity.setRange(0.01, 1_000_000)
-        self.rod_conductivity.setDecimals(2)
-        self.rod_conductivity.setSuffix(" W/°C")
-        self.rod_conductivity.setValue(1.0)
-
-        self.start_button = QPushButton("start", self)
-        self.start_button.setGeometry(270, 275, 80, 30)
-        self.start_button.setCheckable(True)
-
-        self.graphs_button = QPushButton("graphs", self)
-        self.graphs_button.setGeometry(360, 275, 80, 30)
-
-        self.about_button = QPushButton("about", self)
-        self.about_button.setGeometry(450, 275, 80, 30)
-
-        self.body1_slider = QSlider(Qt.Orientation.Vertical, self)
-        self.body1_slider.setGeometry(110, 100, 30, 180)
+        self.body1_slider = QSlider(Qt.Orientation.Vertical)
         self.body1_slider.setRange(0, 200)
-
-        self.body2_slider = QSlider(Qt.Orientation.Vertical, self)
-        self.body2_slider.setGeometry(660, 100, 30, 180)
+        self.body1_slider.setFixedWidth(24)
+        self.body2_slider = QSlider(Qt.Orientation.Vertical)
         self.body2_slider.setRange(0, 200)
+        self.body2_slider.setFixedWidth(24)
 
-        self.body1_temperature = QDoubleSpinBox(self)
-        self.body1_temperature.setGeometry(150, 300, 100, 30)
-        self.body1_temperature.setRange(0, 200)
-        self.body1_temperature.setDecimals(1)
-        self.body1_temperature.setSuffix(" °C")
-        self.body1_temperature.setReadOnly(True)
-        self.body1_temperature.setButtonSymbols(
-            QAbstractSpinBox.ButtonSymbols.NoButtons
+        self.rod_label = QLabel("ROD")
+        self.rod_label.setObjectName("rod")
+        self.rod_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.rod_label.setFixedHeight(18)
+        self.rod_label.setMinimumWidth(140)
+
+        self.body1_temperature = self._create_temperature_input(200)
+        self.body2_temperature = self._create_temperature_input(0)
+        self.body1_mass = self._create_property_input(" kg", 100)
+        self.body2_mass = self._create_property_input(" kg", 100)
+        self.body1_h = self._create_property_input(" J/(kg·°C)", 0.15)
+        self.body2_h = self._create_property_input(" J/(kg·°C)", 0.15)
+        self.rod_conductivity = self._create_property_input(" W/°C", 1.0)
+
+        self.start_button = QPushButton("start")
+        self.start_button.setObjectName("startButton")
+        self.start_button.setCheckable(True)
+        self.graphs_button = QPushButton("graphs")
+        self.about_button = QPushButton("about")
+        for button in (self.start_button, self.graphs_button, self.about_button):
+            button.setFixedSize(82, 36)
+
+        page_layout = QVBoxLayout(self)
+        page_layout.setContentsMargins(32, 28, 32, 28)
+        page_layout.setSpacing(18)
+
+        title = QLabel("Heat transfer")
+        title.setObjectName("pageTitle")
+        subtitle = QLabel("Explore thermal exchange between two bodies.")
+        subtitle.setObjectName("pageSubtitle")
+        page_layout.addWidget(title)
+        page_layout.addWidget(subtitle)
+
+        simulation_panel = QFrame()
+        simulation_panel.setObjectName("simulationPanel")
+        simulation_panel.setMinimumHeight(300)
+        simulation_layout = QHBoxLayout(simulation_panel)
+        simulation_layout.setContentsMargins(32, 28, 32, 28)
+        simulation_layout.setSpacing(18)
+        simulation_layout.addWidget(
+            self.body1_slider, alignment=Qt.AlignmentFlag.AlignVCenter
         )
-        self.body1_temperature.setValue(200)
-
-        self.body2_temperature = QDoubleSpinBox(self)
-        self.body2_temperature.setGeometry(550, 300, 100, 30)
-        self.body2_temperature.setRange(0, 200)
-        self.body2_temperature.setDecimals(1)
-        self.body2_temperature.setSuffix(" °C")
-        self.body2_temperature.setReadOnly(True)
-        self.body2_temperature.setButtonSymbols(
-            QAbstractSpinBox.ButtonSymbols.NoButtons
+        simulation_layout.addWidget(
+            self.body1_label, alignment=Qt.AlignmentFlag.AlignVCenter
         )
-        self.body2_temperature.setValue(0)
+        simulation_layout.addWidget(
+            self.rod_label, 1, Qt.AlignmentFlag.AlignVCenter
+        )
+        simulation_layout.addWidget(
+            self.body2_label, alignment=Qt.AlignmentFlag.AlignVCenter
+        )
+        simulation_layout.addWidget(
+            self.body2_slider, alignment=Qt.AlignmentFlag.AlignVCenter
+        )
+        page_layout.addWidget(simulation_panel, 1)
 
-        self.body1_mass_label = QLabel("Mass1", self)
-        self.body1_mass_label.setGeometry(110, 340, 180, 20)
-        self.body1_mass = QDoubleSpinBox(self)
-        self.body1_mass.setGeometry(110, 360, 180, 30)
-        self.body1_mass.setRange(0.01, 1_000_000)
-        self.body1_mass.setDecimals(2)
-        self.body1_mass.setSuffix(" kg")
-        self.body1_mass.setValue(100)
-
-        self.body1_h_label = QLabel("Specific heat (h)", self)
-        self.body1_h_label.setGeometry(110, 395, 180, 20)
-        self.body1_h = QDoubleSpinBox(self)
-        self.body1_h.setGeometry(110, 415, 180, 30)
-        self.body1_h.setRange(0.01, 1_000_000)
-        self.body1_h.setDecimals(2)
-        self.body1_h.setSuffix(" J/(kg·°C)")
-        self.body1_h.setValue(0.15)
-
-        self.body2_mass_label = QLabel("Mass2", self)
-        self.body2_mass_label.setGeometry(510, 340, 180, 20)
-        self.body2_mass = QDoubleSpinBox(self)
-        self.body2_mass.setGeometry(510, 360, 180, 30)
-        self.body2_mass.setRange(0.01, 1_000_000)
-        self.body2_mass.setDecimals(2)
-        self.body2_mass.setSuffix(" kg")
-        self.body2_mass.setValue(100)
-
-        self.body2_h_label = QLabel("Specific heat (h)", self)
-        self.body2_h_label.setGeometry(510, 395, 180, 20)
-        self.body2_h = QDoubleSpinBox(self)
-        self.body2_h.setGeometry(510, 415, 180, 30)
-        self.body2_h.setRange(0.01, 1_000_000)
-        self.body2_h.setDecimals(2)
-        self.body2_h.setSuffix(" J/(kg·°C)")
-        self.body2_h.setValue(0.15)
+        controls_layout = QHBoxLayout()
+        controls_layout.setSpacing(16)
+        controls_layout.addWidget(
+            self._create_body_card(
+                "BODY 1", "Mass 1", self.body1_temperature,
+                self.body1_mass, self.body1_h,
+            ),
+            1,
+        )
+        controls_layout.addWidget(self._create_connection_card(), 1)
+        controls_layout.addWidget(
+            self._create_body_card(
+                "BODY 2", "Mass 2", self.body2_temperature,
+                self.body2_mass, self.body2_h,
+            ),
+            1,
+        )
+        page_layout.addLayout(controls_layout)
 
         self.body1_slider.valueChanged.connect(self.body1_temperature.setValue)
-        self.body1_slider.setValue(200)
         self.body2_slider.valueChanged.connect(self.body2_temperature.setValue)
+        self.body1_mass.valueChanged.connect(self._update_body_visuals)
+        self.body2_mass.valueChanged.connect(self._update_body_visuals)
+        self.body1_slider.setValue(200)
         self.body2_slider.setValue(0)
+        self._update_body_visuals()
+
+    def _create_temperature_input(self, initial_value: float) -> QDoubleSpinBox:
+        field = QDoubleSpinBox()
+        field.setRange(0, 200)
+        field.setDecimals(1)
+        field.setSuffix(" °C")
+        field.setReadOnly(True)
+        field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        field.setValue(initial_value)
+        return field
+
+    def _create_property_input(
+        self, suffix: str, initial_value: float
+    ) -> QDoubleSpinBox:
+        field = QDoubleSpinBox()
+        field.setRange(0.01, 1_000_000)
+        field.setDecimals(2)
+        field.setSuffix(suffix)
+        field.setValue(initial_value)
+        return field
+
+    def _create_body_card(
+        self,
+        title: str,
+        mass_label: str,
+        temperature: QDoubleSpinBox,
+        mass: QDoubleSpinBox,
+        specific_heat: QDoubleSpinBox,
+    ) -> QFrame:
+        card = QFrame()
+        card.setObjectName("controlCard")
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(12)
+
+        heading = QLabel(title)
+        heading.setObjectName("cardTitle")
+        layout.addWidget(heading)
+
+        form = QFormLayout()
+        form.setVerticalSpacing(10)
+        form.addRow("Temperature", temperature)
+        form.addRow(mass_label, mass)
+        form.addRow("Specific heat (h)", specific_heat)
+        layout.addLayout(form)
+        return card
+
+    def _create_connection_card(self) -> QFrame:
+        card = QFrame()
+        card.setObjectName("controlCard")
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(12)
+
+        heading = QLabel("CONNECTING ROD")
+        heading.setObjectName("cardTitle")
+        layout.addWidget(heading)
+
+        form = QFormLayout()
+        self.rod_conductivity_label = QLabel("Conductivity")
+        self.rod_conductivity_label.setObjectName("fieldLabel")
+        form.addRow(self.rod_conductivity_label, self.rod_conductivity)
+        layout.addLayout(form)
+
+        buttons_layout = QHBoxLayout()
+        buttons_layout.setSpacing(8)
+        buttons_layout.addWidget(self.start_button)
+        buttons_layout.addWidget(self.graphs_button)
+        buttons_layout.addWidget(self.about_button)
+        layout.addLayout(buttons_layout)
+        return card
+
+    def _update_body_visuals(self, _value: float = 0.0) -> None:
+        for mass_input, body_label, slider in (
+            (self.body1_mass, self.body1_label, self.body1_slider),
+            (self.body2_mass, self.body2_label, self.body2_slider),
+        ):
+            scale = sqrt(mass_input.value() / 100)
+            scale = min(1.7, max(0.55, scale))
+            width = round(96 * scale)
+            height = round(160 * scale)
+            body_label.setFixedSize(width, height)
+            slider.setFixedHeight(height)
 
 
-app=QApplication()
-window= HeatTransfer()
-window.show()
-app.exec()
+def main() -> None:
+    app = QApplication([])
+    window = HeatTransfer()
+    window.show()
+    app.exec()
+
+
+if __name__ == "__main__":
+    main()
