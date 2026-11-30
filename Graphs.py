@@ -1,11 +1,19 @@
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
-from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget ,QApplication
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QHBoxLayout,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 
 class Graphs(QWidget):
-    def __init__(self):
+    def __init__(self, main_window=None):
         super().__init__()
+        self.main_window = main_window
         self.setWindowTitle("Graph Window")
         self.resize(800, 600)
         self.setStyleSheet(
@@ -31,20 +39,24 @@ class Graphs(QWidget):
             """
         )
 
+        self.body_selector = QComboBox()
+        self.body_selector.addItems(["Body 1", "Body 2"])
+
         self.figure = Figure()
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.axes = self.figure.add_subplot(111)
-        self.axes.set_xlabel("Times (S)")
-        self.axes.set_ylabel("Temperture (C)")
+        self.axes.set_xlabel("Time (s)")
+        self.axes.set_ylabel("Temperature (°C)")
         self.axes.grid(True, linestyle="--", alpha=0.35)
         self.figure.tight_layout()
 
         self.draw_button = QPushButton("Draw")
         self.clear_button = QPushButton("Clear")
-        self.export_button = QPushButton("Export CVS")
+        self.export_button = QPushButton("Export to CSV")
 
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
+        buttons_layout.addWidget(self.body_selector)
         buttons_layout.addWidget(self.draw_button)
         buttons_layout.addWidget(self.clear_button)
         buttons_layout.addWidget(self.export_button)

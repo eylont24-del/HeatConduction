@@ -18,11 +18,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Graphs import Graphs
+
 
 class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.setupUI()
+        self.graph_window = Graphs(self)
 
     
 
@@ -157,6 +160,7 @@ class HeatTransfer(QWidget):
         self.start_button.setObjectName("startButton")
         self.start_button.setCheckable(True)
         self.graphs_button = QPushButton("graphs")
+        self.graphs_button.clicked.connect(self.open_graphs)
         self.about_button = QPushButton("about")
         for button in (self.start_button, self.graphs_button, self.about_button):
             button.setFixedSize(82, 36)
@@ -221,6 +225,9 @@ class HeatTransfer(QWidget):
         self.body1_slider.setValue(200)
         self.body2_slider.setValue(0)
         self._update_body_visuals()
+
+    def open_graphs(self) -> None:
+        self.graph_window.show()
 
     def _create_temperature_input(self, initial_value: float) -> QDoubleSpinBox:
         field = QDoubleSpinBox()
