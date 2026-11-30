@@ -1,5 +1,8 @@
 from math import sqrt
 
+import matplotlib.pyplot as plt
+import numpy as np 
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
@@ -20,6 +23,8 @@ class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         self.setupUI()
+
+    
 
     def setupUI(self):
         self.setObjectName("heatTransferWindow")
@@ -120,6 +125,7 @@ class HeatTransfer(QWidget):
             }
             """
         )
+        
 
         self.body1_label = QLabel()
         self.body1_label.setObjectName("bodyHot")
@@ -298,6 +304,7 @@ class HeatTransfer(QWidget):
             height = round(160 * scale)
             body_label.setFixedSize(width, height)
             slider.setFixedHeight(height)
+
 
 
 def main() -> None:
