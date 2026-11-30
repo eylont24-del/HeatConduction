@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QWidget , QApplication
 
 
 class HeatTransfer(QWidget):
@@ -8,4 +8,10 @@ class HeatTransfer(QWidget):
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer")
-        
+        self.resize(500 , 800)
+
+
+app=QApplication()
+window= HeatTransfer()
+window.show()
+app.exec()
