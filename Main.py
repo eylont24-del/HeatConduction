@@ -36,7 +36,11 @@ class HeatTransfer(QWidget):
         self.body2 = None
         self.dt = 0.01
 
-        
+        self.counter = 0
+        self.time_list = []
+        self.body1_temperatures = []
+        self.body2_temperatures = []
+                
 
     def setupUI(self):
         self.setObjectName("heatTransferWindow")
@@ -274,13 +278,25 @@ class HeatTransfer(QWidget):
             self.start_button.setText("Stop")
             self.body1= Body(self.body1_mass.value(), self.body1_c.value(), self.body1_temperature.value())
             self.body2= Body(self.body2_mass.value(), self.body2_c.value(), self.body2_temperature.value())
+            self.counter = 0
+            self.time_list = []
+            self.body1_temperatures = []
+            self.body2_temperatures = []
             self.timer.start(10)
         else:
             self.start_button.setText("Start")
             self.timer.stop()
+            print(self.time_list)
+            print(self.body1_temperatures)
+            print(self.body2_temperatures)
 
     def timer_method(self):
         sigma = self.rod_conductivity.value()
+        self.time_list.append(self.counter * self.dt)
+        self.body1_temperatures.append(self.body1.temp)
+        self.body2_temperatures.append(self.body2.temp)
+
+        self.counter += 1
 
         I1 = sigma * (self.body2.temp - self.body1.temp)
         I2 = sigma * (self.body1.temp - self.body2.temp)
