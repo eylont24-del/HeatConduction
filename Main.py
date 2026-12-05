@@ -152,8 +152,8 @@ class HeatTransfer(QWidget):
         self.body2_temperature = self._create_temperature_input(0)
         self.body1_mass = self._create_property_input(" kg", 100)
         self.body2_mass = self._create_property_input(" kg", 100)
-        self.body1_h = self._create_property_input(" J/(kg·°C)", 0.15)
-        self.body2_h = self._create_property_input(" J/(kg·°C)", 0.15)
+        self.body1_c = self._create_property_input(" J/(kg·°C)", 0.4)
+        self.body2_c = self._create_property_input(" J/(kg·°C)", 0.4)
         self.rod_conductivity = self._create_property_input(" W/°C", 1.0)
 
         self.start_button = QPushButton("start")
@@ -271,7 +271,7 @@ class HeatTransfer(QWidget):
         form.setVerticalSpacing(10)
         form.addRow("Temperature", temperature)
         form.addRow(mass_label, mass)
-        form.addRow("Specific heat (h)", specific_heat)
+        form.addRow("Specific heat (c)", specific_heat)
         layout.addLayout(form)
         return card
 
