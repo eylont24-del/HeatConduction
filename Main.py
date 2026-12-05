@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Body import Body
 from Graphs import Graphs
 from About import About_window
 
@@ -30,6 +31,10 @@ class HeatTransfer(QWidget):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
+
+        self.body1 = None
+        self.body2 = None
+        self.dt = 0.01
 
         
 
@@ -254,7 +259,9 @@ class HeatTransfer(QWidget):
     def start_stop_button_method(self, checked):
         if checked:
             self.start_button.setText("Stop")
-            self.timer.start(100)
+            self.body1= Body(self.body1_mass.value(), self.body1_c.value(), self.body1_temperature.value())
+            self.body2= Body(self.body2_mass.value(), self.body2_c.value(), self.body2_temperature.value())
+            self.timer.start(10)
         else:
             self.start_button.setText("Start")
             self.timer.stop()
@@ -266,7 +273,7 @@ class HeatTransfer(QWidget):
         self.body1_slider.setValue(value + 1)
 
 
-        
+
 
     def open_graphs(self) -> None:
         self.graph_window.show()
