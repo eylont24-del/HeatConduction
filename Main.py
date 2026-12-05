@@ -28,6 +28,7 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.setupUI()
         self.graph_window = Graphs(self)
+        self.about_window = About_window()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.timer_method)
@@ -187,6 +188,7 @@ class HeatTransfer(QWidget):
         self.graphs_button = QPushButton("graphs")
         self.graphs_button.clicked.connect(self.open_graphs)
         self.about_button = QPushButton("about")
+        self.about_button.clicked.connect(self.open_about)
         self.start_button.toggled.connect(self.start_stop_button_method)
         for button in (self.start_button, self.graphs_button, self.about_button):
             button.setFixedSize(82, 36)
@@ -317,6 +319,9 @@ class HeatTransfer(QWidget):
 
     def open_graphs(self) -> None:
         self.graph_window.show()
+
+    def open_about(self):
+        self.about_window.show()
 
     def _create_temperature_input(self, initial_value: float) -> QDoubleSpinBox:
         field = QDoubleSpinBox()
