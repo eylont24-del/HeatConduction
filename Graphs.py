@@ -7,7 +7,14 @@ from PySide6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
     QWidget,
+    QFileDialog,
+    QMessageBox,
 )
+
+import csv
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 
 
 class Graphs(QWidget):
@@ -55,6 +62,7 @@ class Graphs(QWidget):
         self.export_button = QPushButton("Export to CSV")
         self.draw_button.clicked.connect(self.draw_graph)
         self.clear_button.clicked.connect(self.clear_graph)
+        self.export_button.clicked.connect(self.export_csv)
 
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
@@ -97,6 +105,45 @@ class Graphs(QWidget):
         self.axes.set_ylabel("Temperature (°C)")
         self.axes.grid(True, linestyle="--", alpha=0.35)
         self.canvas.draw()
+
+    def export_csv(self):
+        if self.main_window is None:
+            return
+
+        if not self.main_window.time_list:
+            QMessageBox.warning(self, "Warning", "No simulation data")
+            return
+
+        filename, _ = QFileDialog.getSaveFileName(
+            self,
+            "Save CSV File",
+            "HeatTransfer.csv",
+            "CSV Files (*.csv)"
+        )
+
+        if not filename:
+            return
+
+        if not filename.lower().endswith(".csv"):
+            filename += ".csv"
+
+        with open(filename, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+
+            writer.writerow([
+                "Time (s)",
+                "Body 1 Temperature (C)",
+                "Body 2 Temperature (C)"
+            ])
+
+            for i in range(len(self.main_window.time_list)):
+                writer.writerow([
+                    self.main_window.time_list[i],
+                    self.main_window.body1_temperatures[i],
+                    self.main_window.body2_temperatures[i]
+                ])
+
+        QDesktopServices.openUrl(QUrl.fromLocalFile(filename))
 
 
 if __name__ == '__main__':
