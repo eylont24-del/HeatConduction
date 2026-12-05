@@ -103,6 +103,17 @@ class HeatTransfer(QWidget):
             QDoubleSpinBox:focus {
                 border: 1px solid #3b82f6;
             }
+            QDoubleSpinBox#temperatureDisplay::up-button,
+            QDoubleSpinBox#temperatureDisplay::down-button {
+                width: 0;
+                border: none;
+            }
+            QDoubleSpinBox#temperatureDisplay QLineEdit {
+                background-color: transparent;
+                border: none;
+                color: #172033;
+                padding: 0;
+            }
             QPushButton {
                 background-color: #e2e8f0;
                 border: none;
@@ -146,9 +157,11 @@ class HeatTransfer(QWidget):
         self.body1_slider = QSlider(Qt.Orientation.Vertical)
         self.body1_slider.setRange(0, 200)
         self.body1_slider.setFixedWidth(24)
+        self.body1_slider.setFixedHeight(220)
         self.body2_slider = QSlider(Qt.Orientation.Vertical)
         self.body2_slider.setRange(0, 200)
         self.body2_slider.setFixedWidth(24)
+        self.body2_slider.setFixedHeight(220)
 
         self.rod_label = QLabel("ROD")
         self.rod_label.setObjectName("rod")
@@ -266,12 +279,23 @@ class HeatTransfer(QWidget):
             self.start_button.setText("Start")
             self.timer.stop()
 
-
-
     def timer_method(self):
-        value = self.body1_slider.value()
-        self.body1_slider.setValue(value + 1)
+        sigma = self.rod_conductivity.value()
 
+        I1 = sigma * (self.body2.temp - self.body1.temp)
+        I2 = sigma * (self.body1.temp - self.body2.temp)
+
+        Q1 = I1 * self.dt
+        Q2 = I2 * self.dt
+
+        T1 = self.body1.add_heat(Q1)
+        T2 = self.body2.add_heat(Q2)
+
+        self.body1_slider.setValue(int(T1))
+        self.body1_temperature.setValue(T1)
+
+        self.body2_slider.setValue(int(T2))
+        self.body2_temperature.setValue(T2)
 
 
 
@@ -280,11 +304,12 @@ class HeatTransfer(QWidget):
 
     def _create_temperature_input(self, initial_value: float) -> QDoubleSpinBox:
         field = QDoubleSpinBox()
+        field.setObjectName("temperatureDisplay")
         field.setRange(0, 200)
         field.setDecimals(1)
         field.setSuffix(" °C")
         field.setReadOnly(True)
-        field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
         field.setValue(initial_value)
         return field
 
@@ -350,16 +375,15 @@ class HeatTransfer(QWidget):
         return card
 
     def _update_body_visuals(self, _value: float = 0.0) -> None:
-        for mass_input, body_label, slider in (
-            (self.body1_mass, self.body1_label, self.body1_slider),
-            (self.body2_mass, self.body2_label, self.body2_slider),
+        for mass_input, body_label in (
+            (self.body1_mass, self.body1_label),
+            (self.body2_mass, self.body2_label),
         ):
             scale = sqrt(mass_input.value() / 100)
             scale = min(1.7, max(0.55, scale))
             width = round(96 * scale)
             height = round(160 * scale)
             body_label.setFixedSize(width, height)
-            slider.setFixedHeight(height)
 
 
 
