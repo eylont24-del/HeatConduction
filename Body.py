@@ -5,13 +5,13 @@ class Body:
         self.temp = temp
 
         if mass <= 0:
-            print('mass must be above 0')
+            raise ValueError('Mass must be above 0')
 
         if h <= 0:
-            print(' specific heat must be above 0')
+            raise ValueError(' specific heat must be above 0')
 
         if temp < 0:
-            print(' Temperture must 0 or more')
+            raise ValueError(' Temperture must 0 or more')
 
 
     def add_heat(self, Q):

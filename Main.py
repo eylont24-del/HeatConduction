@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from Graphs import Graphs
-
+from About import About_window
 
 class HeatTransfer(QWidget):
     def __init__(self):
