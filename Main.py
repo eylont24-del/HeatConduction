@@ -3,7 +3,8 @@ from math import sqrt
 import matplotlib.pyplot as plt
 import numpy as np 
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
+
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
@@ -27,7 +28,10 @@ class HeatTransfer(QWidget):
         self.setupUI()
         self.graph_window = Graphs(self)
 
-    
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+
+        
 
     def setupUI(self):
         self.setObjectName("heatTransferWindow")
@@ -161,6 +165,7 @@ class HeatTransfer(QWidget):
         self.graphs_button = QPushButton("graphs")
         self.graphs_button.clicked.connect(self.open_graphs)
         self.about_button = QPushButton("about")
+        self.start_button.toggled.connect(self.start_stop_button_method)
         for button in (self.start_button, self.graphs_button, self.about_button):
             button.setFixedSize(82, 36)
 
@@ -245,6 +250,22 @@ class HeatTransfer(QWidget):
     def right_temperature_changed(self, value):
         red = int(value * 255 / 200)
         self.body2_label.setStyleSheet(f'background-color: rgb({red}, 0, 0);')
+
+    def start_stop_button_method(self, checked):
+        if checked:
+            self.start_button.setText("Stop")
+            self.timer.start(100)
+        else:
+            self.start_button.setText("Start")
+            self.timer.stop()
+
+
+
+    def timer_method(self):
+        value = self.body1_slider.value()
+        self.body1_slider.setValue(value + 1)
+
+
         
 
     def open_graphs(self) -> None:
