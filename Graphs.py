@@ -53,6 +53,8 @@ class Graphs(QWidget):
         self.draw_button = QPushButton("Draw")
         self.clear_button = QPushButton("Clear")
         self.export_button = QPushButton("Export to CSV")
+        self.draw_button.clicked.connect(self.draw_graph)
+        self.clear_button.clicked.connect(self.clear_graph)
 
         buttons_layout = QHBoxLayout()
         buttons_layout.addStretch()
@@ -68,6 +70,32 @@ class Graphs(QWidget):
         layout.addWidget(self.canvas, 1)
         layout.addLayout(buttons_layout)
 
+        self.canvas.draw()
+
+    def draw_graph(self):
+        selected_body = self.body_selector.currentText()
+
+        if self.main_window is None:
+            return
+
+        if selected_body == "Body 1":
+            self.axes.plot(
+                self.main_window.time_list,
+                self.main_window.body1_temperatures,
+                label="Body 1",
+                color="red"
+            )
+
+        else:
+            self.axes.plot( self.main_window.time_list, self.main_window.body2_temperatures,label="Body 2",color="blue")
+        self.axes.legend()
+        self.canvas.draw()
+
+    def clear_graph(self):
+        self.axes.clear()
+        self.axes.set_xlabel("Time (s)")
+        self.axes.set_ylabel("Temperature (°C)")
+        self.axes.grid(True, linestyle="--", alpha=0.35)
         self.canvas.draw()
 
 
