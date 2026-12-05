@@ -1,13 +1,13 @@
 class Body:
-    def __init__(self, mass, h , temp):
+    def __init__(self, mass, c , temp):
         self.mass = mass
-        self.h = h
+        self.c = c
         self.temp = temp
 
         if mass <= 0:
             raise ValueError('Mass must be above 0')
 
-        if h <= 0:
+        if c <= 0:
             raise ValueError(' specific heat must be above 0')
 
         if temp < 0:
@@ -15,7 +15,7 @@ class Body:
 
 
     def add_heat(self, Q):
-        del_temp = Q/(self.mass * self.h)
+        del_temp = Q/(self.mass * self.c)
         self.temp += del_temp
         return self.temp
 

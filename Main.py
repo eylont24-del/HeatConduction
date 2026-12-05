@@ -128,7 +128,6 @@ class HeatTransfer(QWidget):
             }
             """
         )
-        
 
         self.body1_label = QLabel()
         self.body1_label.setObjectName("bodyHot")
@@ -148,10 +147,10 @@ class HeatTransfer(QWidget):
         self.rod_label.setFixedHeight(18)
         self.rod_label.setMinimumWidth(140)
 
-        self.body1_temperature = self._create_temperature_input(200)
+        self.body1_temperature = self._create_temperature_input(0)
         self.body2_temperature = self._create_temperature_input(0)
-        self.body1_mass = self._create_property_input(" kg", 100)
-        self.body2_mass = self._create_property_input(" kg", 100)
+        self.body1_mass = self._create_property_input(" kg", 10.0)
+        self.body2_mass = self._create_property_input(" kg", 10.0)
         self.body1_c = self._create_property_input(" J/(kg·°C)", 0.4)
         self.body2_c = self._create_property_input(" J/(kg·°C)", 0.4)
         self.rod_conductivity = self._create_property_input(" W/°C", 1.0)
@@ -181,10 +180,11 @@ class HeatTransfer(QWidget):
         simulation_panel.setMinimumHeight(300)
         simulation_layout = QHBoxLayout(simulation_panel)
         simulation_layout.setContentsMargins(32, 28, 32, 28)
-        simulation_layout.setSpacing(18)
+        simulation_layout.setSpacing(0)
         simulation_layout.addWidget(
             self.body1_slider, alignment=Qt.AlignmentFlag.AlignVCenter
         )
+        simulation_layout.addSpacing(18)
         simulation_layout.addWidget(
             self.body1_label, alignment=Qt.AlignmentFlag.AlignVCenter
         )
@@ -194,6 +194,7 @@ class HeatTransfer(QWidget):
         simulation_layout.addWidget(
             self.body2_label, alignment=Qt.AlignmentFlag.AlignVCenter
         )
+        simulation_layout.addSpacing(18)
         simulation_layout.addWidget(
             self.body2_slider, alignment=Qt.AlignmentFlag.AlignVCenter
         )
@@ -204,7 +205,7 @@ class HeatTransfer(QWidget):
         controls_layout.addWidget(
             self._create_body_card(
                 "BODY 1", "Mass 1", self.body1_temperature,
-                self.body1_mass, self.body1_h,
+                self.body1_mass, self.body1_c,
             ),
             1,
         )
@@ -212,7 +213,7 @@ class HeatTransfer(QWidget):
         controls_layout.addWidget(
             self._create_body_card(
                 "BODY 2", "Mass 2", self.body2_temperature,
-                self.body2_mass, self.body2_h,
+                self.body2_mass, self.body2_c,
             ),
             1,
         )
@@ -220,11 +221,31 @@ class HeatTransfer(QWidget):
 
         self.body1_slider.valueChanged.connect(self.body1_temperature.setValue)
         self.body2_slider.valueChanged.connect(self.body2_temperature.setValue)
+        self.body1_slider.valueChanged.connect(self.left_temperature_changed)
+        self.body2_slider.valueChanged.connect(self.right_temperature_changed)
         self.body1_mass.valueChanged.connect(self._update_body_visuals)
         self.body2_mass.valueChanged.connect(self._update_body_visuals)
         self.body1_slider.setValue(200)
         self.body2_slider.setValue(0)
         self._update_body_visuals()
+
+        self.body1_slider.setValue(0)
+        self.body2_slider.setValue(0)
+
+        self.left_temperature_changed(0)
+        self.right_temperature_changed(0)
+
+        self._update_body_visuals()
+
+
+    def left_temperature_changed(self, value):
+            red = int(value * 255 / 200)
+            self.body1_label.setStyleSheet(f'background-color: rgb({red}, 0, 0);')
+
+    def right_temperature_changed(self, value):
+        red = int(value * 255 / 200)
+        self.body2_label.setStyleSheet(f'background-color: rgb({red}, 0, 0);')
+        
 
     def open_graphs(self) -> None:
         self.graph_window.show()
@@ -311,6 +332,7 @@ class HeatTransfer(QWidget):
             height = round(160 * scale)
             body_label.setFixedSize(width, height)
             slider.setFixedHeight(height)
+
 
 
 
